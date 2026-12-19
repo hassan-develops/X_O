@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XO Arena</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--line:#26334d;--text:#f5f7ff;--muted:#9ba8c4;--cyan:#55d6ff;--pink:#ff5c93}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#172b4c 0,transparent 35%),radial-gradient(circle at 90% 85%,#35162f 0,transparent 30%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text)}
+.wrap{width:min(100%,480px);text-align:center}.eyebrow{color:var(--cyan);font-size:.78rem;letter-spacing:.25em;font-weight:800}.title{font-size:clamp(2.6rem,10vw,4.5rem);margin:8px 0 4px;letter-spacing:-.07em}.title span:first-child{color:var(--cyan)}.title span:last-child{color:var(--pink)}.sub{color:var(--muted);margin:0 0 24px}
+.panel{background:linear-gradient(145deg,#151f34ee,#0f1728ee);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 25px 80px #0008}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}.scorebox{padding:12px;border:1px solid var(--line);border-radius:16px;background:#0c1424}.scorebox strong{display:block;font-size:1.6rem}.scorebox small{color:var(--muted);font-weight:700;letter-spacing:.12em}.x{color:var(--cyan)}.o{color:var(--pink)}
+.status{font-weight:700;margin:14px 0 18px;min-height:24px}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cell{aspect-ratio:1;border:1px solid #2b3a57;border-radius:18px;background:linear-gradient(145deg,#1b2942,#111a2c);font-size:clamp(2.7rem,12vw,4.2rem);font-weight:900;cursor:pointer;transition:.18s;display:grid;place-items:center}.cell:hover:enabled{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 8px 24px #55d6ff20}.cell:disabled{cursor:default}.cell.win{background:#1d3550;border-color:var(--cyan);box-shadow:inset 0 0 25px #55d6ff20}
+.controls{display:flex;gap:10px;margin-top:20px}.btn{flex:1;border:0;border-radius:13px;padding:13px 16px;font-weight:800;cursor:pointer;color:#07101c;background:linear-gradient(90deg,var(--cyan),#91e7ff)}.btn.secondary{color:var(--text);background:#202c43;border:1px solid var(--line)}.hint{font-size:.82rem;color:var(--muted);margin-top:18px}
+@media(max-width:390px){.panel{padding:15px}.cell{border-radius:13px}.controls{flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">THE CLASSIC GAME • REMASTERED</div>
+  <h1 class="title"><span>X</span><span>O</span> ARENA</h1>
+  <p class="sub">Two players. One board. Who takes the crown?</p>
+  <section class="panel">
+    <div class="score">
+      <div class="scorebox"><small class="x">PLAYER X</small><strong id="scoreX">0</strong></div>
+      <div class="scorebox"><small class="o">PLAYER O</small><strong id="scoreO">0</strong></div>
+    </div>
+    <div class="status" id="status" aria-live="polite">Player X's turn</div>
+    <div class="board" id="board" aria-label="Tic tac toe board">
+      <button class="cell" aria-label="Cell 1"></button><button class="cell" aria-label="Cell 2"></button><button class="cell" aria-label="Cell 3"></button>
+      <button class="cell" aria-label="Cell 4"></button><button class="cell" aria-label="Cell 5"></button><button class="cell" aria-label="Cell 6"></button>
+      <button class="cell" aria-label="Cell 7"></button><button class="cell" aria-label="Cell 8"></button><button class="cell" aria-label="Cell 9"></button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="restart">New round</button>
+      <button class="btn secondary" id="reset">Reset score</button>
+    </div>
+  </section>
+  <p class="hint">Take turns placing X and O. Get three in a row to win.</p>
+</main>
+<script>
+const cells=[...document.querySelectorAll('.cell')],statusEl=document.getElementById('status');
+let board=Array(9).fill(''),turn='X',scores={X:0,O:0},active=true;
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function render(){cells.forEach((c,i)=>{c.textContent=board[i];c.className='cell'+(c.textContent==='X'?' x':c.textContent==='O'?' o':'');c.disabled=!!board[i]||!active;});document.getElementById('scoreX').textContent=scores.X;document.getElementById('scoreO').textContent=scores.O;}
+function play(i){if(!active||board[i])return;board[i]=turn;const line=wins.find(w=>w.every(n=>board[n]===turn));if(line){active=false;line.forEach(n=>cells[n].classList.add('win'));scores[turn]++;statusEl.textContent=`Player ${turn} wins! 🎉`;}else if(board.every(Boolean)){active=false;statusEl.textContent="It's a draw!";}else{turn=turn==='X'?'O':'X';statusEl.textContent=`Player ${turn}'s turn`;}render();}
+function newRound(){board=Array(9).fill('');turn='X';active=true;statusEl.textContent="Player X's turn";render();}
+cells.forEach((c,i)=>c.addEventListener('click',()=>play(i)));
+document.getElementById('restart').addEventListener('click',newRound);
+document.getElementById('reset').addEventListener('click',()=>{scores={X:0,O:0};newRound();});
+render();
+</script>
+</body>
+</html>
